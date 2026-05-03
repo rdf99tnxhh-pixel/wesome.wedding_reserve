@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wesome Studio | 웨딩 영상 예약</title>
+    <!-- 달력 라이브러리 Flatpickr -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700&display=swap');
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Noto Sans KR', sans-serif; color: #333; line-height: 1.6; background-color: #fff; }
+        .hidden { display: none; }
+
+        /* 1. 메인 홈 섹션 - 높이를 100vh에서 85vh로 줄여 하단과의 간격을 좁혔습니다 */
+        #home-section {
+            height: 85vh; 
+            background: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.2)), 
+                        url('image_0d9bd5.jpg') no-repeat center center/cover;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .btn-main-reserve {
+            background: rgba(0, 0, 0, 0.8);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            padding: 20px 60px;
+            cursor: pointer;
+            font-size: 1.2em;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+        }
+        .btn-main-reserve:hover { background: #fff; color: #000; }
+
+        /* 컨테이너 간격 조정 */
+        .container { max-width: 700px; margin: 0 auto; padding: 40px 20px; min-height: 60vh; }
+
+        .section-title { font-size: 1.8em; font-weight: 700; margin-bottom: 40px; text-align: center; letter-spacing: -1px; }
+        .form-group { margin-bottom: 25px; }
+        label { display: block; font-weight: 700; margin-bottom: 10px; font-size: 0.95em; }
+        
+        input[type="text"], input[type="date"], input[type="tel"] { 
+            width: 100%; padding: 15px; border: 1px solid #ddd; border-radius: 0; font-size: 1em; outline: none;
+        }
+        input:focus { border-color: #000; }
+
+        .radio-card-group { display: flex; gap: 10px; margin-top: 5px; }
+        .radio-card { flex: 1; position: relative; }
+        .radio-card input { display: none; }
+        .radio-card label { 
+            display: block; padding: 15px; border: 1px solid #ddd; text-align: center; 
+            cursor: pointer; font-weight: 400; background: #fff; transition: 0.2s;
+        }
+        .radio-card input:checked + label { border-color: #000; background: #f9f9f9; font-weight: 700; }
+
+        .desc-box { background: #f8f8f8; padding: 15px; margin-top: 10px; font-size: 0.85em; color: #666; border-radius: 4px; }
+        .btn-black { 
+            background: #000; color: #fff; border: none; padding: 20px; width: 100%; 
+            font-size: 1.1em; cursor: pointer; margin-top: 30px; font-weight: 700;
+        }
+
+        .summary-card { border: 2px solid #000; padding: 30px; margin-bottom: 30px; }
+        .summary-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px dotted #ddd; }
+        .summary-value { font-weight: 700; }
+
+        /* 하단 푸터 영역 수정 */
+        footer { padding: 50px 20px; background: #fff; border-top: 1px solid #eee; font-size: 12px; color: #777; line-height: 2; }
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 30px; margin-bottom: 30px; }
+        .footer-grid h4 { color: #000; margin-bottom: 10px; font-size: 13px; }
+        .footer-grid p { margin: 0; color: #999; }
+        .company-detail { border-top: 1px solid #f4f4f4; padding-top: 25px; }
+        .bold-link { font-weight: 700; color: #333; margin-right: 15px; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+    <section id="home-section">
+        <button class="btn-main-reserve" onclick="showStep('info-section')">예약하기</button>
+    </section>
+
+    <div class="container">
+        <!-- 기본 정보 입력 섹션 -->
+        <section id="info-section" class="hidden">
+            <h2 class="section-title">기본 정보 입력</h2>
+            <div class="form-group">
+                <label>예약자 성함</label>
+                <input type="text" id="userName" placeholder="성함을 입력해주세요">
+            </div>
+            <div class="form-group">
+                <label>연락처</label>
+                <input type="tel" id="userPhone" placeholder="010-0000-0000">
+            </div>
+            <div class="form-group">
+                <label>웨딩일</label>
+                <input type="date" id="weddingDate" onchange="initTargetCalendar()">
+            </div>
+            <button class="btn-black" onclick="handleInfoSubmit()">다음 단계로</button>
+        </section>
+
+        <!-- 상세 옵션 선택 섹션 -->
+        <section id="detail-section" class="hidden">
+            <h2 class="section-title">상세 옵션 선택</h2>
+            <div class="form-group">
+                <label>제작 방식</label>
+                <div class="radio-card-group">
+                    <div class="radio-card">
+                        <input type="radio" name="prodType" id="typeNormal" value="normal" checked onclick="initTargetCalendar()">
+                        <label for="typeNormal">일반제작</label>
+                    </div>
+                    <div class="radio-card">
+                        <input type="radio" name="prodType" id="typeUrgent" value="urgent" onclick="initTargetCalendar()">
+                        <label for="typeUrgent">긴급제작</label>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>1차 완성본 희망일</label>
+                <input type="text" id="targetDate" placeholder="웨딩일을 먼저 선택해주세요" readonly style="background:#fff;">
+                <p id="guideText" style="font-size: 12px; color: #007aff; margin-top: 8px;"></p>
+            </div>
+            <div class="form-group">
+                <label>파일 제출 방식</label>
+                <div class="radio-card-group">
+                    <div class="radio-card">
+                        <input type="radio" name="fileMethod" id="methodDirect" value="direct" checked onclick="updateFileDesc()">
+                        <label for="methodDirect">직접 지정</label>
+                    </div>
+                    <div class="radio-card">
+                        <input type="radio" name="fileMethod" id="methodRandom" value="random" onclick="updateFileDesc()">
+                        <label for="methodRandom">임의 지정</label>
+                    </div>
+                </div>
+                <div id="fileDesc" class="desc-box"></div>
+            </div>
+            <button class="btn-black" onclick="processReservation()">예약 완료 및 저장</button>
+        </section>
+
+        <!-- 예약 완료 및 조회 결과 섹션 -->
+        <section id="finish-section" class="hidden">
+            <h2 class="section-title">예약이 완료되었습니다</h2>
+            <div id="summaryResult" class="summary-card"></div>
+            <div class="desc-box" style="background:#fff9f9;">
+                <strong>Notice</strong>
+                <p style="margin-top:5px;">- 파일 제출 마감일까지 자료를 업로드해주셔야 예약하신 희망일에 1차본 확인이 가능합니다.</p>
+                <p>- 공휴일 및 주말은 고객센터 휴무로 상담이 제한될 수 있습니다.</p>
+            </div>
+            <button class="btn-black" style="background:#555;" onclick="location.reload()">홈으로 돌아가기</button>
+        </section>
+    </div>
+
+    <!-- 수정된 푸터 영역 -->
+    <!-- 수정된 푸터 영역 -->
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-item">
+                <h4>Social Media</h4>
+                <!-- 링크 연결 및 샤오홍슈 삭제 -->
+                <p><a href="https://www.instagram.com/wesome_studio?igsh=MWpicG5vYTJuZHRmbg==" target="_blank" style="text-decoration:none; color:inherit;">인스타그램</a></p>
+                <p><a href="https://youtube.com/@wesomestudio?si=S_GyXkQs4K4XNKs_" target="_blank" style="text-decoration:none; color:inherit;">유튜브</a></p>
+                <p><a href="https://pf.kakao.com/_TWlNG" target="_blank" style="text-decoration:none; color:inherit;">카카오톡</a></p>
+            </div>
+            <div class="footer-item">
+                <h4>Certification</h4>
+                <div class="partners">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Emblem_of_South_Korea.svg/1200px-Emblem_of_South_Korea.svg.png" alt="중기부">
+                </div>
+            </div>
+            <div class="footer-item">
+                <h4>Partnership</h4>
+                <div class="partners">
+                    <img src="https://via.placeholder.com/80x30?text=DAYPAY" alt="">
+                    <img src="https://via.placeholder.com/80x30?text=EPSON" alt="">
+                    <img src="https://via.placeholder.com/80x30?text=MUSTCOLOR" alt="">
+                    <img src="https://via.placeholder.com/80x30?text=CATHAY" alt="">
+                </div>
+            </div>
+        </div>
+        <div class="company-detail">
+            <a href="#" class="bold-link">이용약관</a>
+            <a href="#" class="bold-link">개인정보처리방침</a>
+            <div style="margin-top:20px;">
+                상호명 : (주)위썸스튜디오 | 대표자 : 김혜연 | 사업자 등록번호 : 뭘까 | 통신판매신고번호 : 뭘까 <br>
+                고객센터 : 뭘까 | 이메일 : 뭘까 | 운영시간 : 뭘까
+            </div>
+            <p style="margin-top:20px;">Copyright © 2023-2026 by wesome_studio All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
+    <script>
+        const holidays = ['2026-05-05', '2026-06-06', '2026-08-15', '2026-09-21', '2026-09-22', '2026-09-23'];
+        let targetFp;
+
+        function showStep(id) {
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+            document.getElementById('home-section').style.display = (id === 'home-section') ? 'flex' : 'none';
+            window.scrollTo(0,0);
+        }
+
+        function handleInfoSubmit() {
+            const name = document.getElementById('userName').value;
+            const phone = document.getElementById('userPhone').value;
+            const wedding = document.getElementById('weddingDate').value;
+            if(!name || !phone || !wedding) { alert("모든 정보를 입력해주세요."); return; }
+            const saved = localStorage.getItem(`res_${name}_${phone}`);
+            if(saved) {
+                if(confirm("이미 예약된 정보가 있습니다. 예약 내역을 확인하시겠습니까?")) {
+                    renderSummary(JSON.parse(saved));
+                    showStep('finish-section');
+                    return;
+                }
+            }
+            showStep('detail-section');
+            updateFileDesc();
+        }
+
+        function initTargetCalendar() {
+            const weddingVal = document.getElementById('weddingDate').value;
+            const isNormal = document.getElementById('typeNormal').checked;
+            if(!weddingVal) return;
+            if(targetFp) targetFp.destroy();
+            let config = {
+                locale: "ko",
+                dateFormat: "Y-m-d",
+                disable: [ d => (d.getDay() === 0 || d.getDay() === 6), ...holidays ]
+            };
+            const weddingDate = new Date(weddingVal);
+            if(isNormal) {
+                let min = new Date(weddingDate); min.setDate(weddingDate.getDate() - 42);
+                let max = new Date(weddingDate); max.setDate(weddingDate.getDate() - 1);
+                config.minDate = min;
+                config.maxDate = max;
+                document.getElementById('guideText').innerText = "일반제작은 웨딩일 기준 6주 전까지 선택 가능합니다.";
+            } else {
+                document.getElementById('guideText').innerText = "긴급제작은 일정 제한이 없습니다.";
+            }
+            targetFp = flatpickr("#targetDate", config);
+        }
+
+        function updateFileDesc() {
+            const isDirect = document.getElementById('methodDirect').checked;
+            const desc = document.getElementById('fileDesc');
+            if(isDirect) { desc.innerHTML = `<strong>직접 지정:</strong> 고객이 사진/영상 순서와 문구를 직접 정리하여 제출하는 방식입니다.`; }
+            else { desc.innerHTML = `<strong>임의 지정:</strong> 스튜디오에서 최적의 구성으로 사진/영상 순서를 임의 배치합니다. (+30,000원)`; }
+        }
+
+        function processReservation() {
+            const targetDateStr = document.getElementById('targetDate').value;
+            if(!targetDateStr) { alert("완성본 희망일을 선택해주세요."); return; }
+            const name = document.getElementById('userName').value;
+            const phone = document.getElementById('userPhone').value;
+            const wedding = document.getElementById('weddingDate').value;
+            const isNormal = document.getElementById('typeNormal').checked;
+            const targetDate = new Date(targetDateStr);
+            const weddingDate = new Date(wedding);
+            let deadline = new Date(targetDate);
+            deadline.setDate(targetDate.getDate() - (isNormal ? 10 : 2));
+            let editLimit = new Date(targetDate);
+            editLimit.setDate(targetDate.getDate() + 7);
+            if(editLimit >= weddingDate) { editLimit = new Date(weddingDate); editLimit.setDate(weddingDate.getDate() - 1); }
+            const data = {
+                name, phone, wedding,
+                type: isNormal ? '일반 제작' : '긴급 제작',
+                targetDate: targetDateStr,
+                deadline: deadline.toLocaleDateString('ko-KR'),
+                editLimit: editLimit.toLocaleDateString('ko-KR')
+            };
+            localStorage.setItem(`res_${name}_${phone}`, JSON.stringify(data));
+            renderSummary(data);
+            showStep('finish-section');
+        }
+
+        function renderSummary(data) {
+            document.getElementById('summaryResult').innerHTML = `
+                <div class="summary-item"><span class="summary-label">웨딩일</span><span class="summary-value">${data.wedding}</span></div>
+                <div class="summary-item"><span class="summary-label">제작 방식</span><span class="summary-value">${data.type}</span></div>
+                <div class="summary-item"><span class="summary-label">1차 완성본 희망일</span><span class="summary-value">${data.targetDate}</span></div>
+                <div class="summary-item"><span class="summary-label">파일 제출 마감</span><span class="summary-value" style="color:red;">${data.deadline}</span></div>
+                <div class="summary-item"><span class="summary-label">수정 가능 기간</span><span class="summary-value">~ ${data.editLimit} 까지</span></div>
+            `;
+        }
+    </script>
+</body>
+</html>
